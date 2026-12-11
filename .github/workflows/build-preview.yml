@@ -1,0 +1,29 @@
+name: Build Cleos preview APK
+on:
+  push:
+    branches: [cleos-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 70b8f717cb0a9f04c1cdc22650ddf19eb84847ce
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK platform
+        run: sdkmanager 'platforms;android-37'
+      - name: Build debug APK
+        run: bash ./gradlew :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cleos-0.42.25-preview
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
