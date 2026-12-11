@@ -22,7 +22,12 @@ jobs:
         with:
           packages: 'platform-tools'
       - name: Install Android API 37
-        run: sdkmanager --install --channel=3 'platforms;android-37'
+        run: |
+          sdkmanager --list --channel=3 > "$RUNNER_TEMP/sdk-packages.txt"
+          awk -F '|' '/platforms;android-37|platforms;android-Cinnamon|build-tools;37/ {print}' "$RUNNER_TEMP/sdk-packages.txt"
+          platform=$(awk -F '|' '$1 ~ /platforms;android-(37[[:space:]]*$|CinnamonBun)/ {gsub(/[[:space:]]/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-packages.txt")
+          test -n "$platform"
+          sdkmanager --install --channel=3 "$platform"
       - name: Build debug APK
         run: bash ./gradlew :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
